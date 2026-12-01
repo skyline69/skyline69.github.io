@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   LOCALES,
   MESSAGES,
+  SECTION_IDS,
   isLocale,
   localePath,
   preferredLocale,
@@ -9,7 +10,7 @@ import {
   type Locale,
   type Messages,
 } from '../src/lib/i18n';
-import { SCENE_IDS } from '../src/lib/scenes/state';
+import { LIGHTS, type Light } from '../src/lib/light';
 import { formatList, formatUsedIn } from '../src/lib/stack';
 
 describe('localePath', () => {
@@ -78,11 +79,8 @@ describe('formatList and formatUsedIn per locale', () => {
 function allStrings(m: Messages): string[] {
   return [
     ...Object.values(m).filter((v: unknown): v is string => typeof v === 'string'),
-    ...SCENE_IDS.map((id: (typeof SCENE_IDS)[number]): string => m.sceneLabels[id]),
-    m.sceneProgress(1, 4),
-    m.openProject('X'),
-    m.imageAlt('X', 'icon'),
-    m.imageAlt('X', 'screenshot'),
+    ...SECTION_IDS.map((id: (typeof SECTION_IDS)[number]): string => m.sectionLabels[id]),
+    ...LIGHTS.map((light: Light): string => m.lightNames[light]),
     m.usedIn('X'),
     m.notFound.title,
     m.notFound.body,

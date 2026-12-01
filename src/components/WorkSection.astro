@@ -1,0 +1,74 @@
+---
+/**
+ * The canopy: projects as cards hanging from the long branch, in two chains.
+ */
+import PlateChain, { type PlateProject } from './PlateChain.astro';
+
+export type { PlateProject };
+import { MESSAGES, type Locale, type Messages } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  projects: readonly PlateProject[];
+  height: number;
+}
+
+const { locale, projects, height }: Props = Astro.props;
+const t: Messages = MESSAGES[locale];
+const half: number = Math.ceil(projects.length / 2);
+const chains: readonly (readonly PlateProject[])[] = [projects.slice(0, half), projects.slice(half)];
+---
+
+<section id="work" class="work" style={`--h:${height}px`} aria-labelledby="work-title">
+  <div class="column">
+    <div class="veil intro">
+      <h2 id="work-title" class="section-title">{t.workTitle}</h2>
+      <p class="lead">{t.workLead}</p>
+    </div>
+    <div class="chains" data-hanging>
+      {
+        chains.map((chain: readonly PlateProject[]) => (
+          <div class="chain">
+            <PlateChain projects={chain} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .work {
+    box-sizing: border-box;
+    min-height: var(--h);
+    padding-top: 70px;
+  }
+
+  .intro {
+    max-width: 560px;
+  }
+
+  .chains {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 46px 26px;
+    max-width: 620px;
+    margin-top: clamp(84px, 10vw, 146px);
+  }
+
+  .chain {
+    flex: 1 1 270px;
+    min-width: 0;
+  }
+
+  .chain + .chain {
+    margin-top: 34px;
+  }
+
+  @media (min-width: 900px) {
+    .work {
+      height: var(--h);
+    }
+  }
+</style>

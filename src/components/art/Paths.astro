@@ -1,0 +1,29 @@
+---
+/**
+ * One drawn layer as SVG paths: paper fill, paint dabs, fine lines, ink. With `frames` the
+ * ink is three takes shown in turn, so the line boils. Renders bare paths: use inside <svg>.
+ */
+import type { DabPath, Drawn, Frames } from '../../lib/art/pen';
+
+interface Props {
+  drawn: Drawn;
+  frames?: Frames;
+}
+
+const { drawn, frames }: Props = Astro.props;
+---
+
+<path class="occ" d={drawn.fill}></path>
+{
+  drawn.dabs.map((dab: DabPath) => (
+    <path class="dab" d={dab.d} style={`stroke:var(--${dab.color});stroke-width:${dab.width}`} />
+  ))
+}
+<path class="ink fine" d={drawn.fine}></path>
+{
+  frames === undefined ? (
+    <path class="ink" d={drawn.ink} />
+  ) : (
+    frames.map((d: string, i: number) => <path class={`ink b${i}`} d={d} />)
+  )
+}

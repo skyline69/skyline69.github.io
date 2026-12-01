@@ -1,0 +1,65 @@
+---
+/**
+ * Three buttons that repaint the scene in day, dusk or night light. The page starts in the
+ * light of the reader's clock; `lib/client/light.ts` wires the buttons. Hidden without
+ * JavaScript, where the page stays in daylight.
+ */
+import { MESSAGES, type Locale, type Messages } from '../lib/i18n';
+import { LIGHTS, type Light } from '../lib/light';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale }: Props = Astro.props;
+const t: Messages = MESSAGES[locale];
+
+const ICONS: Readonly<Record<Light, string>> = {
+  day: 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 0 1 8.4 0Z',
+  dusk: 'M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 6v2.5M5 9.5l1.8 1.8M19 9.5l-1.8 1.8M7 20.5h10',
+  night: 'M19 14.5A8 8 0 1 1 9.5 5a6.3 6.3 0 0 0 9.5 9.5Z',
+};
+---
+
+<div class="light" role="group" aria-label={t.light}>
+  {
+    LIGHTS.map((light: Light) => (
+      <button type="button" class="light-button" aria-label={t.lightNames[light]} aria-pressed="false" data-light-set={light}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d={ICONS[light]} />
+        </svg>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .light {
+    display: flex;
+    overflow: hidden;
+    border: 1.6px solid var(--ink);
+    border-radius: 999px;
+    background: var(--card);
+  }
+
+  :global(html:not(.js)) .light {
+    display: none;
+  }
+
+  .light-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+  }
+
+  .light-button[aria-pressed='true'] {
+    background: var(--hl);
+    color: var(--on-hl);
+  }
+</style>

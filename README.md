@@ -1,6 +1,6 @@
 # dasguney.com
 
-Personal portfolio. Built with Astro and GSAP, deployed to GitHub Pages.
+Personal portfolio. One tall hand-drawn scene, generated at build time as SVG. Built with Astro, deployed to GitHub Pages.
 
 ## Development
 

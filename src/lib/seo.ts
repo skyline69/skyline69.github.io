@@ -15,6 +15,8 @@ export interface SeoPerson {
   siteUrl: string;
   githubUrl: string;
   description: string;
+  /** What they do, in the page's language. */
+  jobTitle: string;
   knowsAbout: readonly string[];
 }
 
@@ -31,6 +33,8 @@ export interface SeoProject {
 export interface SeoPage {
   url: string;
   language: string;
+  /** Absolute URL of the share image. */
+  image?: string | undefined;
 }
 
 /**
@@ -56,7 +60,7 @@ export function buildJsonLd(
     publisher: { '@id': personId },
   };
 
-  const pageNode: JsonValue = {
+  const pageNode: { [key: string]: JsonValue } = {
     '@type': 'ProfilePage',
     '@id': `${pageUrl}#page`,
     url: pageUrl,
@@ -66,6 +70,9 @@ export function buildJsonLd(
     isPartOf: { '@id': websiteId },
     mainEntity: { '@id': personId },
   };
+  if (page?.image !== undefined) {
+    pageNode['primaryImageOfPage'] = { '@type': 'ImageObject', url: page.image };
+  }
 
   const personNode: JsonValue = {
     '@type': 'Person',
@@ -74,6 +81,7 @@ export function buildJsonLd(
     alternateName: person.handle,
     url: person.siteUrl,
     description: person.description,
+    jobTitle: person.jobTitle,
     sameAs: [person.githubUrl],
     knowsAbout: [...person.knowsAbout],
   };

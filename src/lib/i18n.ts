@@ -1,4 +1,4 @@
-import type { SceneId } from './scenes/state';
+import type { Light } from './light';
 
 // ── Locales ──
 
@@ -67,6 +67,11 @@ export function textIn<T>(
 
 // ── Interface copy ──
 
+/** The sections below the sky, in page order. Their ids are also the anchor names. */
+export const SECTION_IDS = ['work', 'stack', 'about', 'contact'] as const;
+
+export type SectionId = (typeof SECTION_IDS)[number];
+
 /** Headline and one line of explanation for the 404 page. */
 export interface ErrorCopy {
   title: string;
@@ -76,28 +81,35 @@ export interface ErrorCopy {
 /** Every string the page shows that does not come from the content collections. */
 export interface Messages {
   skipToContent: string;
-  scenesNav: string;
-  sceneLabels: Readonly<Record<SceneId, string>>;
-  sceneProgress: (position: number, total: number) => string;
+  sectionsNav: string;
+  sectionLabels: Readonly<Record<SectionId, string>>;
   language: string;
-  seeTheWork: string;
-  scrollHint: string;
+  light: string;
+  lightNames: Readonly<Record<Light, string>>;
+  climbDown: string;
+  workTitle: string;
+  workLead: string;
+  stackTitle: string;
+  stackLead: string;
+  aboutTitle: string;
+  contactTitle: string;
+  contactLead: string;
+  sayHello: string;
   archived: string;
   source: string;
   viewOnGitHub: string;
   visitSite: string;
-  visit: string;
-  openProject: (title: string) => string;
-  imageAlt: (title: string, visual: 'screenshot' | 'icon') => string;
-  greeting: string;
   from: string;
   speaks: string;
   next: string;
-  sayHi: string;
   and: string;
   usedIn: (list: string) => string;
   unused: string;
   tagline: string;
+  /** What the site owner does, as it reads after their name in the page title. */
+  role: string;
+  /** Describes the share image for people who cannot see it. */
+  shareImageAlt: string;
   notFound: ErrorCopy;
   backHome: string;
   langHint: string;
@@ -107,31 +119,36 @@ export interface Messages {
 
 const EN: Messages = {
   skipToContent: 'Skip to content',
-  scenesNav: 'Scenes',
-  sceneLabels: { intro: 'Intro', work: 'Work', stack: 'Stack', me: 'Me' },
-  sceneProgress: (position: number, total: number): string => `Scene ${position} of ${total}`,
+  sectionsNav: 'Sections',
+  sectionLabels: { work: 'Work', stack: 'Stack', about: 'About', contact: 'Contact' },
   language: 'Language',
-  seeTheWork: 'See the work',
-  scrollHint: 'Scroll',
+  light: 'Light',
+  lightNames: { day: 'Day', dusk: 'Dusk', night: 'Night' },
+  climbDown: 'Climb down the tree',
+  workTitle: 'What grows up here',
+  workLead: 'Every project hangs from its own branch.',
+  stackTitle: 'What holds it up',
+  stackLead: 'Rust first. Then the rest of the seed drawer.',
+  aboutTitle: 'Down on the ground',
+  contactTitle: 'Reach out',
+  contactLead: 'If that is your kind of soil, say hello.',
+  sayHello: 'Say hello',
   archived: 'Archived',
   source: 'Source',
   viewOnGitHub: 'View on GitHub',
   visitSite: 'Visit the site',
-  visit: 'Visit',
-  openProject: (title: string): string => `Open ${title}`,
-  imageAlt: (title: string, visual: 'screenshot' | 'icon'): string =>
-    `${title} ${visual === 'icon' ? 'app icon' : 'screenshot'}`,
-  greeting: "Hi, I'm",
   from: 'From',
   speaks: 'Speaks',
   next: 'Next',
-  sayHi: 'Say hi on GitHub',
   and: 'and',
   usedIn: (list: string): string => `Used in ${list}.`,
   unused: 'In the toolbox, not in a listed project yet.',
   tagline: 'builds big, fast software, mostly in Rust.',
-  notFound: { title: 'Page not found', body: 'This page went up in smoke.' },
-  backHome: 'Back to the start',
+  role: 'software developer',
+  shareImageAlt:
+    'A hand-drawn sky. An eye peeks through a tear in a cloud, next to the words: I build big, fast software, mostly in Rust.',
+  notFound: { title: 'Page not found', body: 'Nothing grows here.' },
+  backHome: 'Back to the tree',
   langHint: 'This page is also in English.',
   langHintAction: 'Read in English',
   dismiss: 'Dismiss',
@@ -139,31 +156,36 @@ const EN: Messages = {
 
 const DE: Messages = {
   skipToContent: 'Zum Inhalt springen',
-  scenesNav: 'Szenen',
-  sceneLabels: { intro: 'Intro', work: 'Projekte', stack: 'Stack', me: 'Ich' },
-  sceneProgress: (position: number, total: number): string => `Szene ${position} von ${total}`,
+  sectionsNav: 'Abschnitte',
+  sectionLabels: { work: 'Projekte', stack: 'Stack', about: 'Über mich', contact: 'Kontakt' },
   language: 'Sprache',
-  seeTheWork: 'Zu den Projekten',
-  scrollHint: 'Scrollen',
+  light: 'Licht',
+  lightNames: { day: 'Tag', dusk: 'Dämmerung', night: 'Nacht' },
+  climbDown: 'Den Baum hinabklettern',
+  workTitle: 'Was hier oben wächst',
+  workLead: 'Jedes Projekt hängt an seinem eigenen Ast.',
+  stackTitle: 'Was das Ganze trägt',
+  stackLead: 'Zuerst Rust. Dann der Rest der Saatgutschublade.',
+  aboutTitle: 'Unten am Boden',
+  contactTitle: 'Melde dich',
+  contactLead: 'Wenn das dein Boden ist, sag Hallo.',
+  sayHello: 'Hallo sagen',
   archived: 'Archiviert',
   source: 'Quellcode',
   viewOnGitHub: 'Auf GitHub ansehen',
   visitSite: 'Zur Website',
-  visit: 'Öffnen',
-  openProject: (title: string): string => `${title} öffnen`,
-  imageAlt: (title: string, visual: 'screenshot' | 'icon'): string =>
-    `${visual === 'icon' ? 'App-Icon' : 'Screenshot'} von ${title}`,
-  greeting: 'Hallo, ich bin',
   from: 'Herkunft',
   speaks: 'Sprachen',
   next: 'Als Nächstes',
-  sayHi: 'Sag Hallo auf GitHub',
   and: 'und',
   usedIn: (list: string): string => `Verwendet in ${list}.`,
   unused: 'Im Werkzeugkasten, noch in keinem gelisteten Projekt.',
   tagline: 'baut große, schnelle Software, meist in Rust.',
-  notFound: { title: 'Seite nicht gefunden', body: 'Diese Seite ist in Rauch aufgegangen.' },
-  backHome: 'Zurück zum Anfang',
+  role: 'Softwareentwickler',
+  shareImageAlt:
+    'Ein handgezeichneter Himmel. Ein Auge schaut durch einen Riss in einer Wolke, daneben auf Englisch: I build big, fast software, mostly in Rust.',
+  notFound: { title: 'Seite nicht gefunden', body: 'Hier wächst nichts.' },
+  backHome: 'Zurück zum Baum',
   langHint: 'Diese Seite gibt es auch auf Deutsch.',
   langHintAction: 'Auf Deutsch lesen',
   dismiss: 'Schließen',
@@ -171,31 +193,36 @@ const DE: Messages = {
 
 const TR: Messages = {
   skipToContent: 'İçeriğe geç',
-  scenesNav: 'Sahneler',
-  sceneLabels: { intro: 'Giriş', work: 'Projeler', stack: 'Araçlar', me: 'Ben' },
-  sceneProgress: (position: number, total: number): string => `Sahne ${position} / ${total}`,
+  sectionsNav: 'Bölümler',
+  sectionLabels: { work: 'Projeler', stack: 'Araçlar', about: 'Hakkımda', contact: 'İletişim' },
   language: 'Dil',
-  seeTheWork: 'Projelere göz at',
-  scrollHint: 'Kaydır',
+  light: 'Işık',
+  lightNames: { day: 'Gündüz', dusk: 'Alacakaranlık', night: 'Gece' },
+  climbDown: 'Ağaçtan aşağı in',
+  workTitle: 'Burada, yukarıda yetişenler',
+  workLead: 'Her proje kendi dalında asılı.',
+  stackTitle: 'Her şeyi ayakta tutan',
+  stackLead: 'Önce Rust. Sonra tohum çekmecesinin geri kalanı.',
+  aboutTitle: 'Aşağıda, toprakta',
+  contactTitle: 'Bana ulaş',
+  contactLead: 'Bu senin toprağınsa bir merhaba de.',
+  sayHello: 'Merhaba de',
   archived: 'Arşivlendi',
   source: 'Kaynak kod',
   viewOnGitHub: "GitHub'da görüntüle",
   visitSite: 'Siteyi ziyaret et',
-  visit: 'Aç',
-  openProject: (title: string): string => `${title} projesini aç`,
-  imageAlt: (title: string, visual: 'screenshot' | 'icon'): string =>
-    `${title} ${visual === 'icon' ? 'uygulama simgesi' : 'ekran görüntüsü'}`,
-  greeting: 'Merhaba, ben',
   from: 'Köken',
   speaks: 'Diller',
   next: 'Sırada',
-  sayHi: "GitHub'da merhaba de",
   and: 've',
   usedIn: (list: string): string => `Kullanıldığı projeler: ${list}.`,
   unused: 'Araç kutusunda, henüz listelenen bir projede değil.',
   tagline: 'büyük ve hızlı yazılımlar geliştiriyor, çoğunlukla Rust ile.',
-  notFound: { title: 'Sayfa bulunamadı', body: 'Bu sayfa duman olup uçtu.' },
-  backHome: 'Başa dön',
+  role: 'yazılım geliştirici',
+  shareImageAlt:
+    'Elle çizilmiş bir gökyüzü. Bir bulutun yırtığından bir göz bakıyor, yanında İngilizce şu yazı var: I build big, fast software, mostly in Rust.',
+  notFound: { title: 'Sayfa bulunamadı', body: 'Burada bir şey yetişmiyor.' },
+  backHome: 'Ağaca dön',
   langHint: 'Bu sayfa Türkçe olarak da var.',
   langHintAction: 'Türkçe oku',
   dismiss: 'Kapat',

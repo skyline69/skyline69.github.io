@@ -1,9 +1,9 @@
 ---
 /**
  * Suggests the reader's own language when the page is in another one: a small panel under
- * the language menu, written in the suggested language. One hidden panel per other locale;
- * `lib/lang-hint.ts` reveals the one matching the browser's languages, never redirects,
- * and remembers when the reader dismisses it or picks a language.
+ * the header, written in the suggested language. One hidden panel per other locale;
+ * `lib/client/lang-hint.ts` reveals the one matching the browser's languages, never
+ * redirects, and remembers when the reader dismisses it or picks a language.
  */
 import Icon from './Icon.astro';
 import { LOCALES, MESSAGES, localePath, type Locale } from '../lib/i18n';
@@ -35,30 +35,35 @@ const others: Locale[] = LOCALES.filter((l: Locale): boolean => l !== locale);
   .lang-hint {
     position: fixed;
     z-index: 25;
-    top: calc(var(--header-h) + env(safe-area-inset-top));
+    top: calc(84px + env(safe-area-inset-top));
     right: calc(var(--gutter) + env(safe-area-inset-right));
     display: flex;
     align-items: center;
     gap: 12px;
     max-width: calc(100vw - 2 * var(--gutter));
     padding: 8px 8px 8px 20px;
-    border: 1px solid var(--plum);
-    border-radius: 999px;
-    background: var(--panel);
-    box-shadow:
-      0 18px 50px rgba(0, 0, 0, 0.6),
-      0 0 30px rgba(112, 11, 151, 0.28);
-    font-size: var(--text-sm);
-    -webkit-user-select: none;
-    user-select: none;
+    border: 1.6px solid var(--ink);
+    border-radius: 26px 10px 22px 12px;
+    background: var(--card);
+    box-shadow: 3px 4px 0 var(--shade);
+    font-size: 15px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
   }
 
   .lang-hint[hidden] {
     display: none;
   }
 
+  .lang-hint.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+
   .lang-hint-text {
-    color: var(--haze);
     white-space: nowrap;
   }
 
@@ -66,46 +71,46 @@ const others: Locale[] = LOCALES.filter((l: Locale): boolean => l !== locale);
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 16px;
+    border: 1.6px solid var(--ink);
     border-radius: 999px;
-    background: var(--orchid);
-    color: #ffffff;
+    background: var(--hl);
+    color: var(--on-hl);
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
   }
 
   .lang-hint-go:hover {
-    background: var(--violet);
-    color: #ffffff;
-    text-decoration: none;
+    color: var(--on-hl);
   }
 
   .lang-hint-close {
     display: grid;
     place-items: center;
     flex: none;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: var(--haze);
-    cursor: pointer;
-    transition: color 0.3s ease;
+    color: var(--soft);
   }
 
   .lang-hint-close:hover {
-    color: var(--ink);
+    color: var(--text);
   }
 
-  /* Phones: full width under the header, the text above the actions if it has to wrap. */
+  /* Phones: full width at the bottom of the screen, clear of the headline. */
   @media (max-width: 560px) {
     .lang-hint {
+      top: auto;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       left: calc(var(--gutter) + env(safe-area-inset-left));
       max-width: none;
       flex-wrap: wrap;
       padding: 12px 8px 8px 18px;
-      border-radius: 22px;
     }
 
     .lang-hint-text {
@@ -115,12 +120,6 @@ const others: Locale[] = LOCALES.filter((l: Locale): boolean => l !== locale);
 
     .lang-hint-go {
       margin-right: auto;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lang-hint-close {
-      transition: none;
     }
   }
 </style>

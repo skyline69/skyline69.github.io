@@ -12,19 +12,23 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "bun test",
+    "icons": "bun tools/icons.ts",
     "verify": "astro check && oxlint --deny-warnings && oxfmt --check && bun test && astro build"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/shantell-sans": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
     "astro": "^7.3.5",
-    "gsap": "^3.15.0",
-    "ogl": "^1.0.11",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",
+    "@webgpu/types": "^0.1.74",
     "oxfmt": "^0.71.0",
     "oxlint": "^1.86.0",
-    "oxlint-tsgolint": "^7.0.2003"
+    "oxlint-tsgolint": "^7.0.2003",
+    "sharp": "^0.35.6"
   }
 }

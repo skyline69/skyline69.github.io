@@ -1,0 +1,127 @@
+---
+/**
+ * The garden: who this is, a few facts and two pinned notes.
+ */
+import { MESSAGES, type Locale, type Messages } from '../lib/i18n';
+import { formatList } from '../lib/stack';
+
+/** A pinned note: a title in handwriting and one line. */
+export interface AboutNote {
+  title: string;
+  body: string;
+  accent: string | undefined;
+}
+
+interface Props {
+  locale: Locale;
+  summary: readonly string[];
+  origin: string;
+  languages: readonly string[];
+  next: string;
+  notes: readonly AboutNote[];
+  height: number;
+}
+
+const { locale, summary, origin, languages, next, notes, height }: Props = Astro.props;
+const t: Messages = MESSAGES[locale];
+---
+
+<section id="about" class="about" style={`--h:${height}px`} aria-labelledby="about-title">
+  <div class="column">
+    <div class="veil about-text">
+      <h2 id="about-title" class="section-title">{t.aboutTitle}</h2>
+      {summary.map((line: string) => <p class="summary">{line}</p>)}
+      <dl class="facts">
+        <dt>{t.from}</dt>
+        <dd>{origin}</dd>
+        <dt>{t.speaks}</dt>
+        <dd>{formatList(languages, locale)}</dd>
+        <dt>{t.next}</dt>
+        <dd>{next}</dd>
+      </dl>
+      <ul class="notes">
+        {
+          notes.map((note: AboutNote) => (
+            <li class="note">
+              <h3 class="hand note-title">{note.title}</h3>
+              <p>
+                {note.body}
+                {note.accent !== undefined && <Fragment>{' '}<em>{note.accent}</em></Fragment>}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    box-sizing: border-box;
+    min-height: var(--h);
+    padding-top: 76px;
+  }
+
+  .about-text {
+    max-width: 600px;
+  }
+
+  .summary {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+
+  .section-title + .summary {
+    margin-top: 16px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 18px;
+    margin-top: 22px;
+  }
+
+  .facts dt {
+    padding-top: 2px;
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 24px;
+    margin-top: 30px;
+  }
+
+  .note {
+    width: min(270px, 100%);
+    padding: 14px 18px 16px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px 14px 4px 12px;
+    background: var(--note);
+    box-shadow: 3px 4px 0 var(--shade);
+    font-size: 15.5px;
+    line-height: 1.45;
+    transform: rotate(-1.6deg);
+    transition: background-color 0.8s ease;
+  }
+
+  .note:nth-child(even) {
+    transform: rotate(1.4deg);
+  }
+
+  .note-title {
+    margin-bottom: 4px;
+    font-size: 27px;
+  }
+
+  @media (min-width: 900px) {
+    .about {
+      height: var(--h);
+    }
+  }
+</style>

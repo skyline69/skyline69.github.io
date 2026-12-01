@@ -1,0 +1,99 @@
+---
+/**
+ * The drawing behind the page: one tall sheet from sky to roots. The still scene is a single
+ * SVG; clouds, the eye, the rotor, movers and creatures sit on top so they can move without
+ * repainting it. Purely decorative, so the whole thing is hidden from assistive tech.
+ */
+import '../styles/art.css';
+import Creatures from './art/Creatures.astro';
+import Paths from './art/Paths.astro';
+import { IRIS } from '../lib/art/eye';
+import { SHEET_HEIGHT, SHEET_WIDTH } from '../lib/art/geometry';
+import type { GroupView, MoverView } from '../lib/art/movers';
+import type { Drawn } from '../lib/art/pen';
+import { getScene, type SceneArt } from '../lib/art/scene';
+import { SUN } from '../lib/art/scene/backdrop';
+import { formatLamps } from '../lib/client/night/points';
+import { lamps } from '../lib/art/scene/fixtures';
+import { TURBINE_HUB } from '../lib/art/scene/tree';
+import type { Firefly, Sprite } from '../lib/art/sprites';
+
+const art: SceneArt = getScene();
+const [eyeCloud, ...otherClouds]: readonly Sprite[] = art.clouds;
+---
+
+<div class="art" aria-hidden="true" data-art>
+  <svg class="scene" viewBox={`0 0 ${SHEET_WIDTH} ${SHEET_HEIGHT}`} width={SHEET_WIDTH} height={SHEET_HEIGHT}>
+    {art.layers.map((layer: Drawn) => <g><Paths drawn={layer} /></g>)}
+  </svg>
+
+  <svg class="spin spin-slow" viewBox="-115 -115 230 230" width="230" height="230" style={`left:${SUN[0] - 115}px;top:${SUN[1] - 115}px`}>
+    <path class="ink fine" d={art.sunRays}></path>
+  </svg>
+
+  {
+    otherClouds.map((cloud: Sprite, i: number) => (
+      <div class:list={['sprite', 'cloud', `cloud-${i + 2}`]} style={cloud.style}>
+        <svg viewBox={cloud.viewBox} width={cloud.w} height={cloud.h}>
+          <Paths drawn={cloud} />
+        </svg>
+      </div>
+    ))
+  }
+
+  {
+    eyeCloud !== undefined && (
+      <div class="sprite cloud cloud-1" style={eyeCloud.style}>
+        <svg viewBox={eyeCloud.viewBox} width={eyeCloud.w} height={eyeCloud.h}>
+          <Paths drawn={eyeCloud} />
+        </svg>
+      </div>
+    )
+  }
+  <div class="sprite cloud cloud-1" style="left:805px;top:301px">
+    <svg viewBox="0 0 360 250" width="360" height="250" data-eye>
+      <path class="eye-dark" d={art.eye.dark}></path>
+      <path class="eye-white" d={art.eye.white}></path>
+      <g class="eye-look" data-eye-look>
+        <circle class="eye-iris" cx={IRIS[0]} cy={IRIS[1]} r="15"></circle>
+        <circle class="eye-pupil" cx={IRIS[0]} cy={IRIS[1]} r="7"></circle>
+        <circle class="eye-white" cx={IRIS[0] + 4.5} cy={IRIS[1] - 5} r="2.6"></circle>
+      </g>
+      <path class="eye-skin" d={art.eye.skin}></path>
+      <Paths drawn={{ ...art.eye, fill: 'M0 0' }} frames={art.eye.frames} />
+    </svg>
+  </div>
+
+  <svg class="spin" viewBox="-80 -80 160 160" width="160" height="160" style={`left:${TURBINE_HUB[0] - 80}px;top:${TURBINE_HUB[1] - 80}px`}>
+    <Paths drawn={art.rotor} />
+  </svg>
+
+  {
+    art.movers.map((group: GroupView) => (
+      <svg class="movers" viewBox={group.viewBox} width={group.w} height={group.h} style={group.style}>
+        {group.items.map((item: MoverView) => (
+          <g transform={item.transform}>
+            <g class={item.className} style={item.style}>
+              <Paths drawn={item} />
+            </g>
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+
+  <Creatures />
+
+  {art.fireflies.map((fly: Firefly) => <span class="firefly" style={fly.style} />)}
+
+  <svg class="shoot" viewBox="0 0 200 110" width="200" height="110" style="left:588px;top:5092px">
+    <Paths drawn={art.shoot} frames={art.shoot.frames} />
+  </svg>
+  <svg class="spark" viewBox="0 0 40 40" width="40" height="40" style="left:812px;top:5126px">
+    <path class="dab" d="M20 20l.1 0" style="stroke:var(--su1);stroke-width:13"></path>
+    {art.spark.map((d: string, i: number) => <path class={`ink b${i}`} d={d} />)}
+  </svg>
+</div>
+
+<!-- Night layer: glows, fireflies and twinkling stars, drawn with WebGPU where it exists. -->
+<canvas class="night-layer" aria-hidden="true" data-night data-lamps={formatLamps(lamps())}></canvas>
