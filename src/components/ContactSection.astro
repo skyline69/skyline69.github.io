@@ -1,0 +1,73 @@
+---
+/**
+ * The roots: a way to get in touch, and the footer. Hovering the button makes a green shoot
+ * in the drawing reach for the tree's root (`lib/client/reach.ts`).
+ */
+import { MESSAGES, type Locale, type Messages } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  name: string;
+  next: string;
+  githubUrl: string;
+  /** When set, the button writes a mail. Otherwise it leads to GitHub. */
+  contactEmail: string | undefined;
+  height: number;
+}
+
+const { locale, name, next, githubUrl, contactEmail, height }: Props = Astro.props;
+const t: Messages = MESSAGES[locale];
+const year: number = new Date().getFullYear();
+---
+
+<section id="contact" class="contact" style={`--h:${height}px`} aria-labelledby="contact-title">
+  <div class="column">
+    <div class="veil contact-text">
+      <h2 id="contact-title" class="section-title">{t.contactTitle}</h2>
+      <p class="lead">{`${t.next}: ${next}. ${t.contactLead}`}</p>
+      <div class="actions">
+        <a class="button" href={contactEmail === undefined ? githubUrl : `mailto:${contactEmail}`} data-reach>{t.sayHello}</a>
+        {contactEmail !== undefined && <a class="text-link" href={githubUrl}>{t.viewOnGitHub}</a>}
+      </div>
+    </div>
+  </div>
+  <footer class="column footer">
+    <span>{`© ${year} ${name}`}</span>
+  </footer>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    box-sizing: border-box;
+    min-height: var(--h);
+    padding-top: 112px;
+  }
+
+  .contact-text {
+    max-width: 440px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-top: 26px;
+  }
+
+  .footer {
+    position: absolute;
+    right: 0;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    left: 0;
+    color: var(--soft);
+    font-size: 14px;
+  }
+
+  @media (min-width: 900px) {
+    .contact {
+      height: var(--h);
+    }
+  }
+</style>

@@ -1,8 +1,8 @@
 ---
 /**
  * Language menu in the header: the current locale code, opening a list of every language
- * by its own name. A native <details>, so it works without JavaScript; `lib/lang-menu.ts`
- * animates it, closes it on outside click or Escape and keeps the current scene when switching.
+ * by its own name. A native <details>, so it works without JavaScript; `lib/client/lang-menu.ts`
+ * closes it on an outside press or Escape and keeps the current section when switching.
  */
 import { LOCALES, LOCALE_INFO, MESSAGES, localePath, type Locale } from '../lib/i18n';
 
@@ -22,14 +22,7 @@ const { locale }: Props = Astro.props;
     {
       LOCALES.map((l: Locale) => (
         <li>
-          <a
-            class="lang-link"
-            href={localePath(l)}
-            hreflang={l}
-            lang={l}
-            aria-current={l === locale ? 'true' : undefined}
-            data-lang-link
-          >
+          <a class="lang-link" href={localePath(l)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : undefined} data-lang-link>
             {LOCALE_INFO[l].name}
           </a>
         </li>
@@ -47,33 +40,29 @@ const { locale }: Props = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 0 4px;
-    color: var(--haze);
-    font-size: var(--text-base);
+    height: 47px;
+    padding: 0 16px;
+    border: 1.6px solid var(--ink);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 13px;
+    font-weight: 600;
     list-style: none;
     cursor: pointer;
-    transition: color 0.45s ease;
   }
 
   .lang-current::-webkit-details-marker {
     display: none;
   }
 
-  .lang-current:hover,
-  .lang[open] .lang-current {
-    color: var(--ink);
-  }
-
-  /* A small chevron that flips when the menu is open. */
   .lang-caret {
     width: 6px;
     height: 6px;
     margin-top: -3px;
-    border-right: 1px solid currentColor;
-    border-bottom: 1px solid currentColor;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
     transform: rotate(45deg);
-    transition: transform 0.3s ease;
+    transition: transform 0.2s ease;
   }
 
   .lang[open] .lang-caret {
@@ -83,55 +72,39 @@ const { locale }: Props = Astro.props;
 
   .lang-list {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 8px);
     right: 0;
     z-index: 30;
-    min-width: 168px;
+    min-width: 160px;
     padding: 6px;
-    border: 1px solid var(--plum);
-    border-radius: 18px;
-    background: var(--panel);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(112, 11, 151, 0.28);
-  }
-
-  /* With JavaScript, lib/lang-menu.ts animates opening and closing. */
-  :global(html:not(.js)) .lang-list {
-    animation: lang-in 0.22s ease-out;
+    border: 1.6px solid var(--ink);
+    border-radius: 18px 6px 16px 8px;
+    background: var(--card);
+    box-shadow: 3px 4px 0 var(--shade);
+    animation: lang-in 0.18s ease-out;
   }
 
   .lang-link {
     display: block;
-    padding: 10px 16px;
-    border-radius: 12px;
-    color: var(--haze);
-    font-size: var(--text-base);
-  }
-
-  .lang-link:hover {
-    background: rgba(112, 11, 151, 0.25);
-    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 12px 5px 10px 6px;
+    color: var(--text);
     text-decoration: none;
   }
 
+  .lang-link:hover {
+    background: var(--hl-soft);
+    color: var(--text);
+  }
+
   .lang-link[aria-current='true'] {
-    color: var(--glow);
+    font-weight: 700;
   }
 
   @keyframes lang-in {
     from {
       opacity: 0;
       transform: translateY(-6px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lang-current,
-    .lang-caret {
-      transition: none;
-    }
-
-    .lang-list {
-      animation: none;
     }
   }
 </style>

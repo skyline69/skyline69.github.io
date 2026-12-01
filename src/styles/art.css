@@ -1,0 +1,612 @@
+/* ── The drawing: how paths are painted and how its parts move ── */
+/* The scene itself is plain SVG generated at build time (src/lib/art). This file gives the
+   paths their look and animates the sprites and movers that sit on top of it. */
+
+.art {
+  position: absolute;
+  top: 0;
+  /* Wide screens centre the sheet. Narrow screens slide it left so the trunk stays in view. */
+  left: min(calc(71% - 1022px), calc(50% - 720px));
+  width: 1440px;
+  height: 5700px;
+  pointer-events: none;
+}
+
+.art svg,
+.art .sprite {
+  position: absolute;
+  overflow: visible;
+}
+
+.art .scene {
+  top: 0;
+  left: 0;
+  display: block;
+  /* Its own layer, so moving parts above it never force this large drawing to repaint. */
+  will-change: transform;
+}
+
+/* ── Paint, ink and paper ── */
+.dab {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fine {
+  stroke-width: 1.05;
+  opacity: 0.82;
+}
+
+/* Paper-coloured fill: hides whatever was drawn behind a shape. */
+.occ {
+  fill: var(--paper);
+  stroke: none;
+}
+
+.paper-fill {
+  fill: var(--paper);
+}
+
+/* ── Line boil: three takes of the same lines shown in turn ── */
+@keyframes boil-a {
+  0% {
+    opacity: 1;
+  }
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes boil-b {
+  0%,
+  66.6%,
+  100% {
+    opacity: 0;
+  }
+  33.3% {
+    opacity: 1;
+  }
+}
+
+@keyframes boil-c {
+  0% {
+    opacity: 0;
+  }
+  66.6%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.b0 {
+  animation: boil-a 0.54s steps(1) infinite;
+}
+.b1 {
+  animation: boil-b 0.54s steps(1) infinite;
+}
+.b2 {
+  animation: boil-c 0.54s steps(1) infinite;
+}
+
+/* ── Movers: leaves, vines, lanterns, flowers ── */
+/* Every mover is drawn around its own pivot at the origin, so a plain rotation swings it
+   about that point. `--a` is how far it swings. */
+@keyframes sway {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+
+.movers {
+  will-change: transform;
+}
+
+.mv {
+  animation: sway 3s ease-in-out infinite alternate;
+}
+
+.a0 {
+  --a: 1.5deg;
+}
+.a1 {
+  --a: 3deg;
+}
+.a2 {
+  --a: 5deg;
+}
+.a3 {
+  --a: 8deg;
+}
+
+/* ── Clouds drift ── */
+@keyframes drift {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+
+.cloud {
+  animation: drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.cloud-1 {
+  --dx: 46px;
+  animation-duration: 34s;
+}
+.cloud-2 {
+  --dx: 110px;
+  animation-duration: 46s;
+}
+.cloud-3 {
+  --dx: 60px;
+  animation-duration: 40s;
+  animation-delay: -14s;
+}
+.cloud-4 {
+  --dx: 130px;
+  animation-duration: 52s;
+  animation-delay: -30s;
+}
+
+/* Phones show a narrow strip of the sheet around the trunk, and the headline sits where the
+   first cloud is. Slide that cloud, and the eye inside it, down below the text. */
+@media (max-width: 700px) {
+  .cloud-1 {
+    translate: -70px 320px;
+  }
+}
+
+/* ── Sun rays and the turbine turn ── */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 7s linear infinite;
+  will-change: transform;
+}
+
+.spin-slow {
+  animation-duration: 110s;
+}
+
+/* ── The eye ── */
+.eye-dark {
+  fill: var(--dk);
+}
+.eye-white {
+  fill: var(--eye-white);
+}
+.eye-iris {
+  fill: var(--iris);
+}
+.eye-pupil {
+  fill: var(--ink);
+}
+.eye-skin {
+  fill: var(--sn2);
+}
+
+.eye-look {
+  transition: transform 0.14s ease-out;
+}
+
+/* ── Birds ── */
+@keyframes wing-up {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wing-down {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.wing-up {
+  animation: wing-up 0.44s steps(1) infinite;
+}
+.wing-down {
+  animation: wing-down 0.44s steps(1) infinite;
+}
+.bird-late-1 .wing-up,
+.bird-late-1 .wing-down {
+  animation-delay: -0.14s;
+}
+.bird-late-2 .wing-up,
+.bird-late-2 .wing-down {
+  animation-delay: -0.29s;
+}
+
+.bird {
+  position: absolute;
+}
+
+.flock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+@keyframes fly-across {
+  0% {
+    transform: translate(-140px, 170px);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(700px, 110px);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(1520px, 160px);
+    opacity: 0;
+  }
+}
+
+@keyframes fly-in {
+  0% {
+    transform: translate(1500px, 610px);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate(880px, 560px);
+    opacity: 1;
+  }
+  62%,
+  100% {
+    transform: translate(690px, 480px);
+    opacity: 0;
+  }
+}
+
+@keyframes fly-home {
+  0% {
+    transform: translate(1440px, 1760px);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(905px, 1515px);
+    opacity: 1;
+  }
+  34%,
+  100% {
+    transform: translate(880px, 1505px);
+    opacity: 0;
+  }
+}
+
+.flock-1 {
+  animation: fly-across 44s linear infinite;
+  animation-delay: -13s;
+}
+.flock-2 {
+  animation: fly-in 38s linear infinite;
+  animation-delay: -4s;
+}
+.flock-3 {
+  animation: fly-home 16s ease-in-out infinite;
+}
+
+@keyframes hop {
+  0%,
+  40% {
+    transform: translateY(0) scaleX(1);
+  }
+  43% {
+    transform: translateY(-7px) scaleX(1);
+  }
+  46% {
+    transform: translateY(0) scaleX(1);
+  }
+  50% {
+    transform: translateY(-6px) scaleX(-1);
+  }
+  54%,
+  90% {
+    transform: translateY(0) scaleX(-1);
+  }
+  94% {
+    transform: translateY(-6px) scaleX(1);
+  }
+  98%,
+  100% {
+    transform: translateY(0) scaleX(1);
+  }
+}
+
+.perch {
+  animation: hop 6s ease-in-out infinite;
+}
+
+/* ── The cat and its butterfly ── */
+@keyframes cat-tail {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes cat-head {
+  0%,
+  100% {
+    transform: rotate(2deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes cat-paw {
+  0%,
+  36% {
+    transform: rotate(78deg);
+  }
+  46% {
+    transform: rotate(-14deg);
+  }
+  54% {
+    transform: rotate(22deg);
+  }
+  62% {
+    transform: rotate(-8deg);
+  }
+  76%,
+  100% {
+    transform: rotate(78deg);
+  }
+}
+
+.cat-tail {
+  animation: cat-tail 2.4s ease-in-out infinite alternate;
+}
+.cat-head {
+  animation: cat-head 4s ease-in-out infinite;
+}
+.cat-paw {
+  animation: cat-paw 4s ease-in-out infinite;
+}
+
+@keyframes dodge {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(10px, -8px);
+  }
+  38% {
+    transform: translate(-4px, 6px);
+  }
+  48% {
+    transform: translate(6px, -30px);
+  }
+  62% {
+    transform: translate(22px, -16px);
+  }
+  80% {
+    transform: translate(12px, 4px);
+  }
+}
+
+@keyframes wander {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(60px, -40px);
+  }
+  32% {
+    transform: translate(140px, -10px);
+  }
+  50% {
+    transform: translate(110px, -70px);
+  }
+  68% {
+    transform: translate(30px, -90px);
+  }
+  84% {
+    transform: translate(-30px, -30px);
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.2);
+  }
+}
+
+.butterfly {
+  position: absolute;
+  animation: dodge 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.butterfly-2 {
+  animation: wander 13s ease-in-out infinite;
+}
+.butterfly-3 {
+  animation: wander 19s ease-in-out infinite reverse;
+}
+
+.flap {
+  animation: flap 0.16s ease-in-out infinite alternate;
+}
+
+/* ── The apple: Gravitas at work ── */
+@keyframes fall {
+  0%,
+  10% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  13% {
+    transform: translateY(0) rotate(-7deg);
+    opacity: 1;
+  }
+  16% {
+    transform: translateY(0) rotate(7deg);
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  58% {
+    transform: translateY(330px) rotate(50deg);
+    opacity: 1;
+  }
+  63% {
+    transform: translateY(330px) rotate(50deg);
+    opacity: 0;
+  }
+  64% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  80%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.apple {
+  position: absolute;
+  animation: fall 5.5s linear infinite;
+  will-change: transform;
+}
+
+/* ── Fireflies: only lit at dusk and at night ── */
+@keyframes glow {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.2;
+  }
+  25% {
+    transform: translate(14px, -18px);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-8px, -30px);
+    opacity: 0.3;
+  }
+  75% {
+    transform: translate(-18px, -8px);
+    opacity: 1;
+  }
+}
+
+.firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gw);
+  box-shadow: 0 0 8px 2px var(--gw);
+  animation: glow 7s ease-in-out infinite;
+}
+
+/* ── The shoot reaches for the root when the contact button is hovered ── */
+.shoot {
+  transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.spark {
+  opacity: 0;
+  transition: opacity 0.25s ease 0.3s;
+}
+
+.reaching .shoot {
+  transform: translateX(52px);
+}
+
+.reaching .spark {
+  opacity: 1;
+}
+
+/* ── Night layer: a WebGPU canvas over the drawing, under the text ── */
+/* It stays glued to the window and redraws as the page scrolls. `screen` lets its light
+   brighten what is behind it. Only shown once the script has it running. */
+.night-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.night-layer-on .night-layer {
+  opacity: 1;
+}
+
+/* The layer brings its own fireflies, so the plain ones step aside. */
+.night-layer-on .firefly {
+  display: none;
+}
+
+/* ── Stillness for readers who ask for it ── */
+@media (prefers-reduced-motion: reduce) {
+  .b1,
+  .b2,
+  .wing-down,
+  .flock {
+    display: none;
+  }
+}

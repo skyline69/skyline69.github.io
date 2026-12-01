@@ -1,0 +1,116 @@
+---
+/**
+ * The sky: headline, one line about who this is, and the way down the tree.
+ */
+import Icon from './Icon.astro';
+import type { Frames } from '../lib/art/pen';
+import { getScene } from '../lib/art/scene';
+import { MESSAGES, type Locale, type Messages } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  headline: string;
+  headlineAccent: string;
+  intro: string;
+  githubUrl: string;
+  height: number;
+}
+
+const { locale, headline, headlineAccent, intro, githubUrl, height }: Props = Astro.props;
+const t: Messages = MESSAGES[locale];
+const underline: Frames = getScene().underline;
+const githubLabel: string = githubUrl.replace(/^https?:\/\//u, '');
+---
+
+<section id="top" class="hero" style={`--h:${height}px`}>
+  <div class="column">
+    <div class="veil hero-text">
+      <h1 class="headline">
+        {headline}{' '}<em class="accent"
+          >{headlineAccent}<svg class="underline" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {underline.map((d: string, i: number) => <path class={`dab b${i}`} d={d} vector-effect="non-scaling-stroke" />)}
+          </svg></em
+        >
+      </h1>
+      <p class="intro">{intro}</p>
+      <div class="actions">
+        <a class="button" href="#work">{t.climbDown}<span class="down"><Icon name="arrow-right" size={18} /></span></a>
+        <a class="text-link" href={githubUrl}>{githubLabel}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    box-sizing: border-box;
+    min-height: var(--h);
+    padding-top: 224px;
+  }
+
+  .hero-text {
+    max-width: 640px;
+  }
+
+  .headline {
+    font-family: var(--display);
+    font-weight: 340;
+    font-size: clamp(42px, 6vw, 86px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .accent {
+    position: relative;
+    display: inline-block;
+    font-style: italic;
+    font-weight: 420;
+  }
+
+  .underline {
+    position: absolute;
+    bottom: -0.1em;
+    left: -4%;
+    width: 108%;
+    height: 0.24em;
+    overflow: visible;
+  }
+
+  .underline path {
+    stroke: var(--su2);
+    stroke-width: 3.2;
+  }
+
+  .intro {
+    max-width: 520px;
+    margin-top: 24px;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-top: 30px;
+  }
+
+  .down {
+    display: inline-flex;
+    transform: rotate(90deg);
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      height: var(--h);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      padding-top: 190px;
+    }
+  }
+</style>

@@ -2,10 +2,16 @@
 /**
  * Not found. GitHub Pages serves this one file for every missing path, in every locale: the
  * HTML is English and a small inline script switches to German or Turkish before the first
- * paint when the path starts with /de/ or /tr/. The 404 burns like the intro name.
+ * paint when the path starts with /de/ or /tr/. A lone shoot grows where the page should be.
  */
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/shantell-sans/wght.css';
 import '../styles/global.css';
+import '../styles/art.css';
+import Paths from '../components/art/Paths.astro';
 import Icon from '../components/Icon.astro';
+import { getScene } from '../lib/art/scene';
+import type { BoilingSprite } from '../lib/art/sprites';
 import { getProfile } from '../lib/content';
 import {
   DEFAULT_LOCALE,
@@ -26,6 +32,7 @@ interface LocaleCopy {
 
 const t: Messages = MESSAGES[DEFAULT_LOCALE];
 const name: string = (await getProfile()).data.name;
+const shoot: BoilingSprite = getScene().shoot;
 const copy: Record<string, LocaleCopy> = Object.fromEntries(
   LOCALES.filter((l: Locale): boolean => l !== DEFAULT_LOCALE).map(
     (l: Locale): [string, LocaleCopy] => [
@@ -46,41 +53,42 @@ const copy: Record<string, LocaleCopy> = Object.fromEntries(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      // The same light rule as the main page (see Layout.astro and lib/light.ts).
+      {
+        const hour = new Date().getHours();
+        const stored = sessionStorage.getItem('light');
+        const byClock = hour >= 7 && hour < 17 ? 'day' : hour >= 5 && hour < 20 ? 'dusk' : 'night';
+        document.documentElement.dataset.light =
+          stored === 'day' || stored === 'dusk' || stored === 'night' ? stored : byClock;
+      }
+    </script>
     <title>{`${t.notFound.title} (404)`}</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f3efe1" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link
-      rel="preload"
-      href="/fonts/instrument-serif/InstrumentSerif-Italic.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
   </head>
   <body>
-    <div class="error-mist" aria-hidden="true"></div>
     <header class="error-header">
-      <a class="error-brand" href="/" data-home>{name}</a>
+      <a class="error-brand" href="/" data-home>{`${name.toLowerCase()}.`}</a>
     </header>
 
     <main class="error" id="main">
-      <div class="error-code-box" data-burn>
-        <div class="error-fire" data-name-fire aria-hidden="true"></div>
-        <p class="error-code" data-intro-name aria-hidden="true">404</p>
-        <canvas class="error-embers" data-name-embers aria-hidden="true"></canvas>
-      </div>
-      <h1 class="error-title" data-copy="title">{t.notFound.title}</h1>
+      <p class="error-code" aria-hidden="true">404</p>
+      <svg class="error-shoot" viewBox="0 0 200 110" width="200" height="110" aria-hidden="true" focusable="false">
+        <Paths drawn={shoot} frames={shoot.frames} />
+      </svg>
+      <h1 class="section-title" data-copy="title">{t.notFound.title}</h1>
       <p class="error-body" data-copy="body">{t.notFound.body}</p>
-      <div class="error-actions">
-        <a class="pill-button" href="/" data-home>
-          <span data-copy="home">{t.backHome}</span>
-          <Icon name="arrow-right" />
-        </a>
-      </div>
+      <a class="button" href="/" data-home>
+        <span data-copy="home">{t.backHome}</span>
+        <Icon name="arrow-right" />
+      </a>
     </main>
+
+    <div class="paper-grain" aria-hidden="true"></div>
 
     <script is:inline define:vars={{ copy }}>
       const locale = location.pathname.split('/')[1] ?? '';
@@ -96,184 +104,63 @@ const copy: Record<string, LocaleCopy> = Object.fromEntries(
         });
       }
     </script>
-    <script>
-      import '../scripts/error';
-    </script>
   </body>
 </html>
 
 <style>
   body {
+    position: relative;
     min-height: 100svh;
-  }
-
-  /* The stage's mist, fixed behind everything. */
-  .error-mist {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(60vmax 60vmax at 0% 90%, rgba(62, 6, 95, 0.85), transparent 70%),
-      radial-gradient(50vmax 50vmax at 100% 0%, rgba(112, 11, 151, 0.4), transparent 70%),
-      radial-gradient(40vmax 40vmax at 90% 100%, rgba(142, 5, 194, 0.25), transparent 70%);
   }
 
   .error-header {
     position: absolute;
     inset: 0 0 auto;
-    display: flex;
-    align-items: center;
-    height: calc(var(--header-h) + env(safe-area-inset-top));
-    padding: env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) 0
-      calc(var(--gutter) + env(safe-area-inset-left));
-    -webkit-user-select: none;
-    user-select: none;
+    padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
   }
 
   .error-brand {
-    color: var(--ink);
-    font-size: clamp(19px, 1.55vw, 22px);
-  }
-
-  .error-brand:hover {
-    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text);
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 34px;
+    line-height: 1;
+    text-decoration: none;
   }
 
   .error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
     min-height: 100svh;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    padding: calc(var(--header-h) + 24px) var(--gutter) 48px;
+    padding: 96px var(--gutter) 48px;
     text-align: center;
   }
 
-  /* ── The code: same rolling fire colours as the intro name ── */
-  .error-code-box {
-    position: relative;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
   .error-code {
-    position: relative;
-    z-index: 1;
-    padding: 0 0.28em;
+    font-family: var(--display);
     font-style: italic;
-    font-size: clamp(140px, 30vw, 380px);
-    line-height: 0.85;
-    letter-spacing: -0.024em;
-    white-space: nowrap;
-    background-image: linear-gradient(
-      to top,
-      #8e05c2 0%,
-      #c77dff 20%,
-      #ff8fc8 38%,
-      #ffe3a3 50%,
-      #ff8fc8 62%,
-      #c77dff 80%,
-      #8e05c2 100%
-    );
-    background-size: 100% 2em;
-    background-repeat: repeat-y;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 26px rgba(142, 5, 194, 0.55));
-    animation: error-roll 6s linear infinite;
+    font-weight: 340;
+    font-size: clamp(120px, 30vw, 260px);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
   }
 
-  @keyframes error-roll {
-    to {
-      background-position: 0 -2em;
-    }
-  }
-
-  .error-fire {
-    position: absolute;
-    inset: -70% -8% -6% -8%;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  .error-fire :global(canvas) {
-    display: block;
-  }
-
-  .error-embers {
-    position: absolute;
-    inset: -45% -6% -5% -6%;
-    width: 112%;
-    height: 150%;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  /* ── Copy ── */
-  .error-title {
-    margin-top: clamp(20px, 3vw, 36px);
-    color: var(--ink);
-    font-weight: 400;
-    font-size: clamp(30px, 3.6vw, 52px);
-    line-height: 1.1;
+  /* The shoot was drawn reaching to the right; here it grows straight up out of the number. */
+  .error-shoot {
+    margin: -48px 0 52px;
+    overflow: visible;
+    transform: rotate(-64deg);
   }
 
   .error-body {
-    max-width: 34ch;
-    margin-top: 12px;
-    color: var(--haze);
-    font-size: var(--text-lg);
-    line-height: 1.4;
-  }
-
-  .error-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: clamp(28px, 3.5vw, 40px);
-  }
-
-  /* ── Entrance: the code first, then the words rise in ── */
-  .error-code-box,
-  .error-title,
-  .error-body,
-  .error-actions {
-    animation: error-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .error-title {
-    animation-delay: 0.12s;
-  }
-
-  .error-body {
-    animation-delay: 0.2s;
-  }
-
-  .error-actions {
-    animation-delay: 0.28s;
-  }
-
-  @keyframes error-rise {
-    from {
-      opacity: 0;
-      transform: translateY(28px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .error-code,
-    .error-code-box,
-    .error-title,
-    .error-body,
-    .error-actions {
-      animation: none;
-    }
-
-    .error-fire,
-    .error-embers {
-      display: none;
-    }
+    margin-bottom: 12px;
+    font-size: 19px;
   }
 </style>

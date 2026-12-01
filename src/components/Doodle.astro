@@ -1,0 +1,44 @@
+---
+/**
+ * A small hand-drawn icon from `lib/doodles.ts`. Decorative: hidden from assistive tech.
+ */
+import type { DoodlePath } from '../lib/doodles';
+
+interface Props {
+  paths: readonly DoodlePath[];
+  /** Side of the square grid the paths were drawn on. */
+  grid: number;
+  size: number;
+}
+
+const { paths, grid, size }: Props = Astro.props;
+const CLASSES: Readonly<Record<DoodlePath['kind'], string>> = {
+  dab: 'dab',
+  ink: 'ink',
+  fine: 'ink fine',
+  card: 'ink card-fill',
+};
+---
+
+<svg class="doodle" viewBox={`0 0 ${grid} ${grid}`} width={size} height={size} aria-hidden="true" focusable="false">
+  {
+    paths.map((path: DoodlePath) => (
+      <path
+        class={CLASSES[path.kind]}
+        d={path.d}
+        style={path.kind === 'dab' ? `stroke:var(--${path.color ?? 'lf1'});stroke-width:${path.width ?? 9}` : undefined}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  .doodle {
+    display: block;
+    flex: none;
+  }
+
+  .card-fill {
+    fill: var(--card);
+  }
+</style>

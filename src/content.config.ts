@@ -28,6 +28,8 @@ const profile = defineCollection({
     handle: z.string(),
     birthDate: z.string(),
     githubUrl: z.url(),
+    // Shown as the contact button's target. Leave it out to send people to GitHub instead.
+    contactEmail: z.email().optional(),
     translations: translations(profileText),
   }),
 });

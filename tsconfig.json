@@ -3,6 +3,6 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "old-portfolio"],
   "compilerOptions": {
-    "types": ["bun"]
+    "types": ["bun", "@webgpu/types"]
   }
 }

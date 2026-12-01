@@ -7,6 +7,7 @@ const person = {
   siteUrl: 'https://dasguney.com/',
   githubUrl: 'https://github.com/skyline69',
   description: 'Developer',
+  jobTitle: 'software developer',
   knowsAbout: ['Rust'],
 };
 

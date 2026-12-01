@@ -33,10 +33,6 @@ jobs:
     needs: verify
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    env:
-      # Chrome origin trial token for HTML-in-Canvas. Set it as a repository variable;
-      # when empty, the site ships without it and every effect uses its fallback.
-      ORIGIN_TRIAL_TOKEN: ${{ vars.ORIGIN_TRIAL_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7

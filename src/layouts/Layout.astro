@@ -1,28 +1,43 @@
 ---
 /**
- * HTML shell: meta tags, agent discovery links, font preloads, structured data and origin
- * trial token.
+ * HTML shell: meta tags for search and sharing, icons, agent discovery links, fonts,
+ * structured data and the script that picks the light before the first paint.
  */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/shantell-sans/wght.css';
+import '@fontsource/caveat/700.css';
 import '../styles/global.css';
-import { ORIGIN_TRIAL_TOKEN } from 'astro:env/server';
+// The two faces the first screen is set in. Preloading them keeps the headline from
+// waiting on the stylesheet to discover its font.
+import headlineFont from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import bodyFont from '@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2?url';
 import { AGENT_PATHS } from '../lib/agents';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, MESSAGES, localePath, type Locale } from '../lib/i18n';
-import { DEFAULT_SITE } from '../lib/site';
+import { DEFAULT_SITE, SHARE_ACCENT, SHARE_IMAGE } from '../lib/site';
 
 interface Props {
   locale: Locale;
+  /** Whose site this is. Shown as the site name when a link is shared. */
+  siteName: string;
+  /** Their handle, for profile metadata. */
+  handle: string;
   title: string;
   description: string;
   author: string;
   jsonLd: string;
+  /** Discord's card for a shared link, as serialized JSON. Left out when undefined. */
+  discordEmbed: string | undefined;
 }
 
-const { locale, title, description, author, jsonLd }: Props = Astro.props;
+const { locale, siteName, handle, title, description, author, jsonLd, discordEmbed }: Props =
+  Astro.props;
 const site: URL = Astro.site ?? DEFAULT_SITE;
 const urlFor = (l: Locale): string => new URL(localePath(l), site).href;
 const canonical: string = urlFor(locale);
 const otherLocales: Locale[] = LOCALES.filter((l: Locale): boolean => l !== locale);
-const ogImage: string = new URL('/og.png', site).href;
+const shareImage: string = new URL(SHARE_IMAGE.path, site).href;
+const shareImageAlt: string = MESSAGES[locale].shareImageAlt;
 ---
 
 <!doctype html>
@@ -31,7 +46,16 @@ const ogImage: string = new URL('/og.png', site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>
-      document.documentElement.classList.add('js');
+      // Pick the light before the first paint: the reader's choice for this visit, or the
+      // hour on their clock. Keep the hours in step with lightAt() in lib/light.ts.
+      {
+        const root = document.documentElement;
+        const hour = new Date().getHours();
+        const stored = sessionStorage.getItem('light');
+        const byClock = hour >= 7 && hour < 17 ? 'day' : hour >= 5 && hour < 20 ? 'dusk' : 'night';
+        root.classList.add('js');
+        root.dataset.light = stored === 'day' || stored === 'dusk' || stored === 'night' ? stored : byClock;
+      }
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -45,50 +69,55 @@ const ogImage: string = new URL('/og.png', site).href;
     <link rel="alternate" hreflang="x-default" href={urlFor(DEFAULT_LOCALE)} />
     <link rel="alternate" type="text/markdown" hreflang="en" href={AGENT_PATHS.markdown} title="Markdown" />
     <link rel="alternate" type="text/plain" hreflang="en" href={AGENT_PATHS.llms} title="llms.txt" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
+    <link rel="sitemap" type="application/xml" href={AGENT_PATHS.sitemap} />
     <meta name="generator" content={Astro.generator} />
+
+    <link rel="preload" href={headlineFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+
+    <!-- Icons and how the site looks when saved to a home screen. Made by `bun run icons`. -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="sitemap" type="application/xml" href={AGENT_PATHS.sitemap} />
-    <link
-      rel="preload"
-      href="/fonts/instrument-serif/InstrumentSerif-Italic.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/instrument-serif/InstrumentSerif-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="application-name" content={siteName} />
+    <meta name="apple-mobile-web-app-title" content={author} />
+    <!-- The paper colour of the daylight palette. The light switch updates it. -->
+    <meta name="theme-color" content="#f3efe1" />
+    <meta name="color-scheme" content="light dark" />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={title} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content={LOCALE_INFO[locale].ogLocale} />
     {otherLocales.map((l: Locale) => <meta property="og:locale:alternate" content={LOCALE_INFO[l].ogLocale} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={shareImage} />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:width" content={String(SHARE_IMAGE.width)} />
+    <meta property="og:image:height" content={String(SHARE_IMAGE.height)} />
+    <meta property="og:image:alt" content={shareImageAlt} />
+    <meta property="profile:first_name" content={author} />
+    <meta property="profile:username" content={handle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={title} />
-
-    {ORIGIN_TRIAL_TOKEN && <meta http-equiv="origin-trial" content={ORIGIN_TRIAL_TOKEN} />}
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={shareImageAlt} />
 
     <script type="application/ld+json" set:html={jsonLd} />
 
+    <!-- Discord builds its link preview from this payload and falls back to the Open Graph
+         tags above when it is missing or invalid. -->
+    {
+      discordEmbed !== undefined && (
+        <script id="discord:component-embed" type="application/json" set:html={discordEmbed} />
+      )
+    }
+    <!-- Link previews that draw a coloured edge take it from the last theme-color tag.
+         Browsers use the first one, further up, which is the paper colour. -->
+    <meta name="theme-color" content={SHARE_ACCENT} />
   </head>
   <body>
     <a class="skip-link" href="#main">{MESSAGES[locale].skipToContent}</a>

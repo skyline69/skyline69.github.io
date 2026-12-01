@@ -15,11 +15,24 @@ import type { StackItem } from './stack';
 
 type Profile = CollectionEntry<'profile'>['data'];
 
+/** The image shown when a link to the site is shared. See AGENTS.md for how it is made. */
+export const SHARE_IMAGE: Readonly<{ path: string; width: number; height: number }> = {
+  path: '/og.png',
+  width: 1200,
+  height: 630,
+};
+
+/** Edge colour of the card apps draw for a shared link: the drawing's leaf green. */
+export const SHARE_ACCENT: string = '#86ad68';
+
 /** Canonical site root, with a trailing slash. */
 export const DEFAULT_SITE: URL = new URL('https://dasguney.com/');
 
-/** Title and meta description, so the page and the Markdown copy always agree. */
+/** Name, title and meta description, so the page and the Markdown copy always agree. */
 export interface SiteMeta {
+  /** The site's own name: who it belongs to. */
+  siteName: string;
+  /** The page title: the name plus what they do, which is what people search for. */
   title: string;
   description: string;
 }
@@ -28,9 +41,13 @@ export interface SiteMeta {
  * Page title and meta description for a profile, in one locale.
  */
 export function siteMeta(profile: Profile, locale: Locale = 'en'): SiteMeta {
-  const title: string = `${profile.name} (${profile.handle})`;
+  const siteName: string = `${profile.name} (${profile.handle})`;
   const intro: string = textIn(profile, profile.translations, locale).intro;
-  return { title, description: `${title} ${MESSAGES[locale].tagline} ${intro}` };
+  return {
+    siteName,
+    title: `${siteName}, ${MESSAGES[locale].role}`,
+    description: `${siteName} ${MESSAGES[locale].tagline} ${intro}`,
+  };
 }
 
 /**
@@ -45,9 +62,11 @@ export async function loadAgentSite(site: URL): Promise<AgentSite> {
   ]);
   const profile: Profile = profileEntry.data;
   const age: number = getAge(profile.birthDate);
+  const meta: SiteMeta = siteMeta(profile);
 
   return {
-    ...siteMeta(profile),
+    title: meta.siteName,
+    description: meta.description,
     url: new URL('/', site).href,
     name: profile.name,
     headline: `${profile.headline} ${profile.headlineAccent}`,

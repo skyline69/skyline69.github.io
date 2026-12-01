@@ -1,205 +1,122 @@
 ---
 /**
- * Fixed header: name, scene nav, scene counter, language menu and GitHub link.
- * The controller keeps `aria-current` and the counter in sync.
+ * The header on the sky: wordmark, section links, language menu and light switch. It
+ * scrolls away with the page; on phones the links wrap onto a second row.
  */
-import Icon from './Icon.astro';
+import LanguageHint from './LanguageHint.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
-import { MESSAGES, type Locale, type Messages } from '../lib/i18n';
-import { SCENE_IDS, formatCounter, type SceneId } from '../lib/scenes/state';
+import LightSwitch from './LightSwitch.astro';
+import { MESSAGES, SECTION_IDS, localePath, type Locale, type Messages, type SectionId } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
   name: string;
-  githubUrl: string;
 }
 
-const { locale, name, githubUrl }: Props = Astro.props;
+const { locale, name }: Props = Astro.props;
 const t: Messages = MESSAGES[locale];
 ---
 
 <header class="site-header">
-  <a class="brand" href="#intro">{name}</a>
-  <nav class="nav" aria-label={t.scenesNav}>
-    <ul>
-      {
-        SCENE_IDS.map((id: SceneId) => (
-          <li>
-            <a class="nav-link" href={`#${id}`} data-nav={id} aria-current={id === 'intro' ? 'true' : undefined}>
-              {t.sceneLabels[id]}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <span class="nav-indicator" data-nav-indicator aria-hidden="true"></span>
-  </nav>
-  <div class="header-end">
-    <span class="counter" data-counter aria-hidden="true">{formatCounter(0, SCENE_IDS.length)}</span>
-    <LanguageSwitcher locale={locale} />
-    <a class="header-github" href={githubUrl}>GitHub<Icon name="arrow-up-right" size={14} /></a>
+  <div class="column bar">
+    <a class="wordmark" href={localePath(locale)}>{`${name.toLowerCase()}.`}</a>
+    <nav class="nav" aria-label={t.sectionsNav}>
+      {SECTION_IDS.map((id: SectionId) => <a class="nav-link" href={`#${id}`}>{t.sectionLabels[id]}</a>)}
+    </nav>
+    <div class="tools">
+      <LanguageSwitcher locale={locale} />
+      <LightSwitch locale={locale} />
+    </div>
   </div>
 </header>
+<LanguageHint locale={locale} />
 
 <style>
   .site-header {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 20;
-    height: calc(var(--header-h) + env(safe-area-inset-top));
-    padding-top: env(safe-area-inset-top);
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 16px;
-    padding-left: calc(var(--gutter) + env(safe-area-inset-left));
-    padding-right: calc(var(--gutter) + env(safe-area-inset-right));
-    isolation: isolate;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  /* Blurred, darkened backdrop that fades out at the bottom, so scrolled scene content
-     slides under the nav instead of colliding with it. */
-  .site-header::before {
-    content: '';
     position: absolute;
-    inset: 0 0 -24px;
-    z-index: -1;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 55%, rgba(0, 0, 0, 0));
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
-    mask-image: linear-gradient(to bottom, #000 60%, transparent);
-    pointer-events: none;
-  }
-
-  .brand {
-    justify-self: start;
-    color: var(--ink);
-    font-size: clamp(19px, 1.55vw, 22px);
-  }
-
-  .brand:hover {
-    color: var(--ink);
-  }
-
-  .nav {
-    position: relative;
-  }
-
-  .nav ul {
-    display: flex;
-    gap: 4px;
-  }
-
-  /* One shared underline, moved by the script. Hidden until it is measured. */
-  .nav-indicator {
-    position: absolute;
+    top: 0;
+    right: 0;
     left: 0;
-    bottom: 0;
-    width: 0;
-    height: 1px;
-    background: var(--orchid);
-    box-shadow: 0 0 10px rgba(142, 5, 194, 0.9);
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
+    z-index: 5;
   }
 
-  .nav-link {
-    display: block;
-    padding: 12px clamp(8px, 1.1vw, 16px);
-    color: var(--haze);
-    font-size: var(--text-base);
-    border-bottom: 1px solid transparent;
-    transition: color 0.45s ease;
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 20px;
+    padding-top: calc(18px + env(safe-area-inset-top));
   }
 
-  .nav-link:hover {
-    color: var(--ink);
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text);
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.02em;
     text-decoration: none;
   }
 
-  .nav-link[aria-current='true'] {
-    color: var(--ink);
+  .wordmark:hover {
+    color: var(--text);
   }
 
-  /* Without the script the underline sits on the tab itself. */
-  :global(html:not(.js)) .nav-link[aria-current='true'] {
-    border-bottom-color: var(--orchid);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .nav-link {
-      transition: none;
-    }
-  }
-
-  .header-end {
-    justify-self: end;
+  .nav {
     display: flex;
-    align-items: center;
-    gap: 28px;
-    font-size: var(--text-base);
+    flex-wrap: wrap;
+    gap: 2px;
   }
 
-  .counter {
-    color: var(--haze);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Rolling digits, built by lib/motion/counter.ts. Each digit is a small window; during a
-     roll the incoming glyph sits on top of the outgoing one and the edges fade out. The mask
-     clips the window; side padding (cancelled by margin) keeps a wider glyph from being cut
-     while the width eases. */
-  .counter :global(.counter-digit) {
-    position: relative;
-    display: inline-block;
-    box-sizing: content-box;
-    padding: 0 0.3em;
-    margin: 0 -0.3em;
-    vertical-align: bottom;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
-  }
-
-  .counter :global(.counter-glyph) {
-    display: inline-block;
-  }
-
-  .counter :global(.counter-glyph--float) {
-    position: absolute;
-    top: 0;
-    left: 0.3em;
-  }
-
-  .header-github {
+  .nav-link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 14px 6px 12px 8px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
   }
 
-  @media (max-width: 768px) {
+  .nav-link:hover {
+    background: var(--hl-soft);
+    color: var(--text);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Phones: wordmark and tools on the first row, the links on their own row below. */
+  @media (max-width: 700px) {
+    /* The sky runs behind the header here, so it gets the same veil as the text blocks. */
     .site-header {
-      grid-template-columns: auto 1fr auto;
-      gap: 8px;
+      padding-bottom: 6px;
+      background: var(--veil);
+      box-shadow: 0 0 18px 14px var(--veil);
     }
 
     .nav {
-      justify-self: end;
+      order: 3;
+      flex: 1 1 100%;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      margin: 0 -8px;
     }
 
-    /* Only the language menu stays on small screens. */
-    .counter,
-    .header-github {
-      display: none;
-    }
-  }
-
-  @media (max-width: 480px) {
     .nav-link {
-      padding: 12px 7px;
+      padding: 0 8px;
+      font-size: 15px;
+      white-space: nowrap;
     }
   }
 </style>
